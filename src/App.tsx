@@ -3,54 +3,57 @@ import { useEffect, useState } from "react";
 import type { Book } from "./types/Book";
 import { getBooks } from "./services/bookService";
 
+import BookList from "./components/BookList";
+import LoadingSpinner from "./components/LoadingSpinner";
+import ErrorMessage from "./components/ErrorMessage";
+import EmptyState from "./components/EmptyState";
+
 function App() {
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
+        let active = true;
+
         async function loadBooks() {
             try {
                 const data = await getBooks();
-                setBooks(data);
+
+                if (active) {
+                    setBooks(data);
+                }
             } catch {
-                setError("Unable to load books. Please try again.");
+                if (active) {
+                    setError("Unable to load books. Please try again.");
+                }
             } finally {
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             }
         }
 
         loadBooks();
+
+        return () => {
+            active = false;
+        };
     }, []);
-
-    if (loading) {
-        return <p>Loading books...</p>;
-    }
-
-    if (error) {
-        return <p role="alert">{error}</p>;
-    }
 
     return (
         <main>
             <h1>Library Book Lending System</h1>
             <h2>Book Catalogue</h2>
 
-            {books.length === 0 ? (
-                <p>No books available.</p>
+            {loading ? (
+                <LoadingSpinner />
+            ) : error ? (
+                <ErrorMessage message={error} />
+            ) : books.length === 0 ? (
+                <EmptyState message="No books available." />
             ) : (
-                <ul>
-                    {books.map((book) => (
-                        <li key={book.id}>
-                            <h3>{book.title}</h3>
-                            <p>Author: {book.author}</p>
-                            <p>Category: {book.category}</p>
-                            <p>
-                                Available copies: {book.availableCopies}
-                            </p>
-                        </li>
-                    ))}
-                </ul>
+                <BookList books={books} />
             )}
         </main>
     );
