@@ -1,0 +1,113 @@
+
+[
+    {
+        "id": 1,
+        "title": "The Great Gatsby",
+        "author": "F. Scott Fitzgerald",
+        "isbn": "9780743273565",
+        "category": "Fiction",
+        "publishedYear": 1925,
+        "description": "A story of wealth, love and ambition in America.",
+        "totalCopies": 5,
+        "availableCopies": 3
+    },
+    {
+        "id": 2,
+        "title": "1984",
+        "author": "George Orwell",
+        "isbn": "9780451524935",
+        "category": "Dystopian",
+        "publishedYear": 1949,
+        "description": "A novel about surveillance, power and freedom.",
+        "totalCopies": 4,
+        "availableCopies": 2
+    },
+    {
+        "id": 3,
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "isbn": "9780547928227",
+        "category": "Fantasy",
+        "publishedYear": 1937,
+        "description": "An adventurous journey through Middle-earth.",
+        "totalCopies": 6,
+        "availableCopies": 4
+    },
+    {
+        "id": 4,
+        "title": "Pride and Prejudice",
+        "author": "Jane Austen",
+        "isbn": "9780141439518",
+        "category": "Romance",
+        "publishedYear": 1813,
+        "description": "A classic story about love and social expectations.",
+        "totalCopies": 3,
+        "availableCopies": 1
+    },
+    {
+        "id": 5,
+        "title": "The Alchemist",
+        "author": "Paulo Coelho",
+        "isbn": "9780062315007",
+        "category": "Fiction",
+        "publishedYear": 1988,
+        "description": "A journey of self-discovery and pursuing dreams.",
+        "totalCopies": 5,
+        "availableCopies": 5
+    },
+    {
+        "id": 6,
+        "title": "Atomic Habits",
+        "author": "James Clear",
+        "isbn": "9780735211292",
+        "category": "Self-Development",
+        "publishedYear": 2018,
+        "description": "A practical guide to building better habits.",
+        "totalCopies": 4,
+        "availableCopies": 0
+    },
+    {
+        "id": 7,
+        "title": "Clean Code",
+        "author": "Robert C. Martin",
+        "isbn": "9780132350884",
+        "category": "Technology",
+        "publishedYear": 2008,
+        "description": "A guide to writing readable and maintainable software.",
+        "totalCopies": 3,
+        "availableCopies": 2
+    },
+    {
+        "id": 8,
+        "title": "The Silent Patient",
+        "author": "Alex Michaelides",
+        "isbn": "9781250301697",
+        "category": "Thriller",
+        "publishedYear": 2019,
+        "description": "A psychological mystery involving a silent patient.",
+        "totalCopies": 4,
+        "availableCopies": 0
+    },
+    {
+        "id": 9,
+        "title": "Animal Farm",
+        "author": "George Orwell",
+        "isbn": "9780451526342",
+        "category": "Fiction",
+        "publishedYear": 1945,
+        "description": "A political allegory about power and corruption.",
+        "totalCopies": 5,
+        "availableCopies": 3
+    },
+    {
+        "id": 10,
+        "title": "A Brief History of Time",
+        "author": "Stephen Hawking",
+        "isbn": "9780553380163",
+        "category": "Science",
+        "publishedYear": 1988,
+        "description": "An introduction to the universe, space and time.",
+        "totalCopies": 3,
+        "availableCopies": 2
+    }
+]
