@@ -1,6 +1,7 @@
 
 import { useEffect } from "react";
 import { useBookStore } from "../store/bookStore";
+import { Link } from "react-router-dom";
 
 import BookList from "../components/BookList";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -18,6 +19,7 @@ function BooksPage() {
     return (
         <section>
             <h1>Book Catalogue</h1>
+            <Link to="/books/add">Add New Book</Link>
 
             {error ? (
                 <ErrorMessage message={error} />

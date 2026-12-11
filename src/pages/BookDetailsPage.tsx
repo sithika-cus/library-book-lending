@@ -1,60 +1,96 @@
 
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import type { Book } from "../types/Book";
-import { getBooks } from "../services/bookService";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { useBookStore } from "../store/bookStore";
+
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 function BookDetailsPage() {
     const { id } = useParams();
+    const navigate = useNavigate();
 
-    const [book, setBook] = useState<Book | undefined>();
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const {
+        books,
+        loading,
+        error,
+        initialized,
+        loadBooks,
+        deleteBook,
+        borrowBook,
+        returnBook
+    } = useBookStore();
+
+    const [showDeleteDialog, setShowDeleteDialog] =
+        useState(false);
+
+    const [actionError, setActionError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
 
     useEffect(() => {
-        let active = true;
+        loadBooks();
+    }, [loadBooks]);
 
-        async function loadBook() {
-            setLoading(true);
-            setError("");
+    const book = books.find(
+        (book) => book.id === Number(id)
+    );
 
-            try {
-                const books = await getBooks();
+    function handleBorrowBook() {
+        setActionError("");
+        setSuccessMessage("");
 
-                const selectedBook = books.find(
-                    (book) => book.id === Number(id)
-                );
-
-                if (active) {
-                    setBook(selectedBook);
-                }
-            } catch {
-                if (active) {
-                    setError("Unable to load book details.");
-                }
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
+        if (!book || book.availableCopies <= 0) {
+            setActionError("No copies available to borrow.");
+            return;
         }
 
-        loadBook();
+        try {
+            borrowBook(book.id);
+            setSuccessMessage("Book borrowed successfully.");
+        } catch {
+            setActionError("Unable to borrow the book.");
+        }
+    }
 
-        return () => {
-            active = false;
-        };
-    }, [id]);
+    function handleReturnBook() {
+        setActionError("");
+        setSuccessMessage("");
 
-    if (loading) {
-        return <LoadingSpinner />;
+        if (!book || book.availableCopies >= book.totalCopies) {
+            setActionError("There are no borrowed copies to return.");
+            return;
+        }
+
+        try {
+            returnBook(book.id);
+            setSuccessMessage("Book returned successfully.");
+        } catch {
+            setActionError("Unable to return the book.");
+        }
+    }
+
+    function handleDeleteBook() {
+        setActionError("");
+        setSuccessMessage("");
+
+        try {
+            deleteBook(Number(id));
+            setShowDeleteDialog(false);
+            navigate("/books");
+        } catch {
+            setShowDeleteDialog(false);
+            setActionError("Unable to delete the book.");
+        }
     }
 
     if (error) {
         return <ErrorMessage message={error} />;
+    }
+
+    if (loading || !initialized) {
+        return <LoadingSpinner />;
     }
 
     if (!book) {
@@ -79,12 +115,74 @@ function BookDetailsPage() {
             <p>Available Copies: {book.availableCopies}</p>
 
             <p>
+                Borrowed Copies: {
+                    book.totalCopies - book.availableCopies
+                }
+            </p>
+
+            <p>
                 Status: {book.availableCopies > 0
                     ? "Available"
                     : "Out of stock"}
             </p>
 
-            <Link to="/books">Back to Books</Link>
+            {actionError && (
+                <ErrorMessage message={actionError} />
+            )}
+
+            <div
+                className="success-message"
+                role="status"
+            >
+                {successMessage}
+            </div>
+
+            <div className="lending-actions">
+                <button
+                    type="button"
+                    onClick={handleBorrowBook}
+                    disabled={book.availableCopies === 0}
+                >
+                    Borrow Book
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleReturnBook}
+                    disabled={
+                        book.availableCopies >= book.totalCopies
+                    }
+                >
+                    Return Book
+                </button>
+            </div>
+
+            <div className="book-actions">
+                <Link to={`/books/${book.id}/edit`}>
+                    Edit Book
+                </Link>
+
+                <button
+                    type="button"
+                    className="danger-button"
+                    onClick={() => setShowDeleteDialog(true)}
+                >
+                    Delete Book
+                </button>
+
+                <Link to="/books">
+                    Back to Books
+                </Link>
+            </div>
+
+            {showDeleteDialog && (
+                <ConfirmDialog
+                    title="Delete Book"
+                    message={`Are you sure you want to delete "${book.title}"? This action cannot be undone.`}
+                    onConfirm={handleDeleteBook}
+                    onCancel={() => setShowDeleteDialog(false)}
+                />
+            )}
         </section>
     );
 }
