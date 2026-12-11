@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useBookStore } from "../store/bookStore";
+import { useAuthStore } from "../store/authStore";
 
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
@@ -11,6 +12,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 function BookDetailsPage() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const token = useAuthStore((state) => state.token);
 
     const {
         books,
@@ -36,8 +38,15 @@ function BookDetailsPage() {
     const book = books.find(
         (book) => book.id === Number(id)
     );
+    
 
     function handleBorrowBook() {
+  
+        if (!token) {
+    navigate("/login");
+    return;
+}
+
         setActionError("");
         setSuccessMessage("");
 
@@ -55,6 +64,11 @@ function BookDetailsPage() {
     }
 
     function handleReturnBook() {
+
+        if (!token) {
+    navigate("/login");
+    return;
+}
         setActionError("");
         setSuccessMessage("");
 
@@ -72,6 +86,11 @@ function BookDetailsPage() {
     }
 
     function handleDeleteBook() {
+
+        if (!token) {
+    navigate("/login");
+    return;
+}
         setActionError("");
         setSuccessMessage("");
 
@@ -137,52 +156,64 @@ function BookDetailsPage() {
                 {successMessage}
             </div>
 
-            <div className="lending-actions">
-                <button
-                    type="button"
-                    onClick={handleBorrowBook}
-                    disabled={book.availableCopies === 0}
-                >
-                    Borrow Book
-                </button>
+            
+{token ? (
+    <>
+        <div className="lending-actions">
+            <button
+                type="button"
+                onClick={handleBorrowBook}
+                disabled={book.availableCopies === 0}
+            >
+                Borrow Book
+            </button>
 
-                <button
-                    type="button"
-                    onClick={handleReturnBook}
-                    disabled={
-                        book.availableCopies >= book.totalCopies
-                    }
-                >
-                    Return Book
-                </button>
-            </div>
+            <button
+                type="button"
+                onClick={handleReturnBook}
+                disabled={
+                    book.availableCopies >= book.totalCopies
+                }
+            >
+                Return Book
+            </button>
+        </div>
 
-            <div className="book-actions">
-                <Link to={`/books/${book.id}/edit`}>
-                    Edit Book
-                </Link>
+        <div className="book-actions">
+            <Link to={`/books/${book.id}/edit`}>
+                Edit Book
+            </Link>
 
-                <button
-                    type="button"
-                    className="danger-button"
-                    onClick={() => setShowDeleteDialog(true)}
-                >
-                    Delete Book
-                </button>
+            <button
+                type="button"
+                className="danger-button"
+                onClick={() => setShowDeleteDialog(true)}
+            >
+                Delete Book
+            </button>
+        </div>
 
-                <Link to="/books">
-                    Back to Books
-                </Link>
-            </div>
+        {showDeleteDialog && (
+            <ConfirmDialog
+                title="Delete Book"
+                message={`Are you sure you want to delete "${book.title}"? This action cannot be undone.`}
+                onConfirm={handleDeleteBook}
+                onCancel={() => setShowDeleteDialog(false)}
+            />
+        )}
+    </>
+) : (
+    <div className="login-notice">
+        <p>
+            Please log in to borrow or manage books.
+        </p>
 
-            {showDeleteDialog && (
-                <ConfirmDialog
-                    title="Delete Book"
-                    message={`Are you sure you want to delete "${book.title}"? This action cannot be undone.`}
-                    onConfirm={handleDeleteBook}
-                    onCancel={() => setShowDeleteDialog(false)}
-                />
-            )}
+        <Link to="/login">Login</Link>
+    </div>
+)}
+
+<Link to="/books">Back to Books</Link>
+
         </section>
     );
 }
