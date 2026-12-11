@@ -1,7 +1,6 @@
 
-import { useEffect, useState } from "react";
-import type { Book } from "../types/Book";
-import { getBooks } from "../services/bookService";
+import { useEffect } from "react";
+import { useBookStore } from "../store/bookStore";
 
 import BookList from "../components/BookList";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -9,46 +8,21 @@ import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
 
 function BooksPage() {
-    const [books, setBooks] = useState<Book[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const { books, loading, error, initialized, loadBooks } =
+        useBookStore();
 
     useEffect(() => {
-        let active = true;
-
-        async function loadBooks() {
-            try {
-                const data = await getBooks();
-
-                if (active) {
-                    setBooks(data);
-                }
-            } catch {
-                if (active) {
-                    setError("Unable to load books. Please try again.");
-                }
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
-        }
-
         loadBooks();
-
-        return () => {
-            active = false;
-        };
-    }, []);
+    }, [loadBooks]);
 
     return (
         <section>
             <h1>Book Catalogue</h1>
 
-            {loading ? (
-                <LoadingSpinner />
-            ) : error ? (
+            {error ? (
                 <ErrorMessage message={error} />
+            ) : loading || !initialized ? (
+                <LoadingSpinner />
             ) : books.length === 0 ? (
                 <EmptyState message="No books available." />
             ) : (
