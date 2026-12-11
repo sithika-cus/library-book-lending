@@ -1,5 +1,6 @@
 
 import type { Book } from "../types/Book";
+import { Link } from "react-router-dom";
 
 interface BookCardProps {
     book: Book;
@@ -18,6 +19,10 @@ function BookCard({ book }: BookCardProps) {
                     ? "Available"
                     : "Out of stock"}
             </p>
+
+            <Link to={`/books/${book.id}`}>
+                View Details
+            </Link>
         </article>
     );
 }
