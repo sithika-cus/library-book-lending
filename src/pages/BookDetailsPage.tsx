@@ -8,6 +8,7 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import EmptyState from "../components/EmptyState";
 import ConfirmDialog from "../components/ConfirmDialog";
+import StatusBadge from "../components/StatusBadge";
 
 function BookDetailsPage() {
     const { id } = useParams();
@@ -140,10 +141,11 @@ function BookDetailsPage() {
             </p>
 
             <p>
-                Status: {book.availableCopies > 0
-                    ? "Available"
-                    : "Out of stock"}
-            </p>
+    Status:{" "}
+    <StatusBadge
+        availableCopies={book.availableCopies}
+    />
+</p>
 
             {actionError && (
                 <ErrorMessage message={actionError} />

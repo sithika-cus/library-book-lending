@@ -1,6 +1,7 @@
 
-import type { Book } from "../types/Book";
 import { Link } from "react-router-dom";
+import type { Book } from "../types/Book";
+import StatusBadge from "./StatusBadge";
 
 interface BookCardProps {
     book: Book;
@@ -9,20 +10,56 @@ interface BookCardProps {
 function BookCard({ book }: BookCardProps) {
     return (
         <article className="book-card">
-            <h3>{book.title}</h3>
-            <p>Author: {book.author}</p>
-            <p>Category: {book.category}</p>
-            <p>Available copies: {book.availableCopies}</p>
 
-            <p>
-                {book.availableCopies > 0
-                    ? "Available"
-                    : "Out of stock"}
+            <div className="book-card-top">
+                <span className="book-category">
+                    {book.category}
+                </span>
+
+                <StatusBadge
+                    availableCopies={book.availableCopies}
+                />
+            </div>
+
+            <h3>{book.title}</h3>
+
+            <p className="book-author">
+                {book.author}
             </p>
 
-            <Link to={`/books/${book.id}`}>
+            <p>
+                Published: {book.publishedYear}
+            </p>
+
+            <div className="book-inventory">
+                <span>Available copies</span>
+
+                <strong>
+                    {book.availableCopies} / {book.totalCopies}
+                </strong>
+            </div>
+
+            <div className="inventory-track" aria-hidden="true">
+                <div
+                    className="inventory-fill"
+                    style={{
+                        width: `${
+                            book.totalCopies > 0
+                                ? (book.availableCopies /
+                                    book.totalCopies) * 100
+                                : 0
+                        }%`
+                    }}
+                />
+            </div>
+
+            <Link
+                to={`/books/${book.id}`}
+                aria-label={`View details of ${book.title}`}
+            >
                 View Details
             </Link>
+
         </article>
     );
 }

@@ -558,3 +558,153 @@ header {
         margin-top: 28px;
     }
 }
+
+
+/* Availability badges */
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-available {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-unavailable {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Improved book cards */
+
+.book-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.book-category {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.book-card h3 {
+    overflow-wrap: anywhere;
+}
+
+.book-author {
+    font-size: 14px;
+}
+
+.book-inventory {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+.inventory-track {
+    height: 7px;
+    background-color: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 20px;
+}
+
+.inventory-fill {
+    height: 100%;
+    background-color: var(--success);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* Keyboard accessibility */
+
+.skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    transform: translateY(-200%);
+    background-color: var(--primary);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    z-index: 1000;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.navbar :focus-visible,
+.hero-section :focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+
+/* Additional responsive improvements */
+
+.book-details,
+.book-card,
+.stat-card,
+.demo-credentials {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 24px 16px;
+    }
+
+    .book-card {
+        padding: 20px;
+    }
+
+    .book-actions,
+    .lending-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .book-actions a {
+        text-align: center;
+    }
+
+    .dialog-actions {
+        flex-wrap: wrap;
+    }
+
+    .nav-links {
+        width: 100%;
+        gap: 12px;
+    }
+
+    .user-name {
+        width: 100%;
+    }
+
+    .primary-link {
+        text-align: center;
+        width: 100%;
+    }
+}
+.catalogue-results-heading {
+    font-size: 22px;
+    margin-top: 28px;
+    margin-bottom: 8px;
+}

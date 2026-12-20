@@ -133,6 +133,10 @@ function BooksPage() {
 
                     </div>
 
+                    <h2 className="catalogue-results-heading">
+    Catalogue Results
+</h2>
+
                     <p
                         className="results-count"
                         role="status"
