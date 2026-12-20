@@ -415,3 +415,146 @@ header {
         flex-direction: column;
     }
 }
+
+
+/* Homepage hero */
+
+.hero-section {
+    background: linear-gradient(
+        135deg,
+        #14283f,
+        #294963
+    );
+    color: white;
+    padding: 64px 48px;
+    border-radius: 18px;
+}
+
+.hero-label {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero-section h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 16px 0;
+    color: white;
+}
+
+.hero-section p {
+    color: #e2e8f0;
+    max-width: 600px;
+    font-size: 17px;
+    margin-bottom: 28px;
+}
+
+.hero-button {
+    display: inline-block;
+    background-color: var(--accent);
+    color: var(--primary);
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.hero-button:hover {
+    background-color: #e9cc98;
+}
+
+/* Library statistics */
+
+.overview-section,
+.featured-section {
+    margin-top: 40px;
+}
+
+.overview-section h2,
+.featured-section h2 {
+    font-size: 26px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(20, 40, 63, 0.05);
+}
+
+.stat-card h3 {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.stat-value {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0;
+}
+
+.stat-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* Featured books */
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-header h2 {
+    margin: 0;
+}
+
+.section-header a {
+    font-weight: 600;
+}
+
+.section-header a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive homepage */
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-section {
+        padding: 32px 24px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 20px;
+    }
+
+    .overview-section,
+    .featured-section {
+        margin-top: 28px;
+    }
+}
