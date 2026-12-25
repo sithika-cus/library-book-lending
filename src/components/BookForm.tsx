@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Book } from "../types/Book";
@@ -17,6 +16,10 @@ function BookForm({
     submitLabel
 }: BookFormProps) {
 
+    const [imageError, setImageError] = useState("");
+    const [touched, setTouched] = useState<
+        Partial<Record<keyof BookFormData, boolean>>
+    >({});
     const [formData, setFormData] = useState<BookFormData>(
         initialData ?? {
             title: "",
@@ -26,7 +29,8 @@ function BookForm({
             publishedYear: new Date().getFullYear(),
             description: "",
             totalCopies: 1,
-            availableCopies: 1
+            availableCopies: 1,
+            coverImage: ""
         }
     );
 
@@ -71,7 +75,9 @@ function BookForm({
             formData.availableCopies < 0 ||
             formData.availableCopies > formData.totalCopies
                 ? "Available copies must be between 0 and total copies."
-                : ""
+                : "",
+
+        coverImage: ""
     };
 
     const isValid = Object.values(errors).every(
@@ -88,10 +94,69 @@ function BookForm({
         }));
     }
 
+    function markTouched(field: keyof BookFormData) {
+        setTouched((previous) => ({
+            ...previous,
+            [field]: true
+        }));
+    }
+
+    function fieldError(field: keyof BookFormData): string {
+        return touched[field] ? errors[field] : "";
+    }
+
+    function handleImageUpload(
+        event: React.ChangeEvent<HTMLInputElement>
+    ) {
+        const file = event.target.files?.[0];
+
+        setImageError("");
+
+        if (!file) {
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            setImageError("Please select a valid image file.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            setImageError("Image size must be less than 2 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            updateField("coverImage", reader.result as string);
+            setImageError("");
+        };
+
+        reader.onerror = () => {
+            setImageError("Unable to read the selected image. Please try again.");
+        };
+
+        reader.readAsDataURL(file);
+    }
+
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (!isValid) {
+            setTouched({
+                title: true,
+                author: true,
+                isbn: true,
+                category: true,
+                publishedYear: true,
+                description: true,
+                totalCopies: true,
+                availableCopies: true,
+                coverImage: true
+            });
             return;
         }
 
@@ -120,12 +185,13 @@ function BookForm({
                     onChange={(e) =>
                         updateField("title", e.target.value)
                     }
-                    aria-invalid={!!errors.title}
+                    onBlur={() => markTouched("title")}
+                    aria-invalid={!!fieldError("title")}
                     aria-describedby="title-error"
                     required
                 />
                 <small id="title-error" className="field-error">
-                    {errors.title}
+                    {fieldError("title")}
                 </small>
             </div>
 
@@ -138,12 +204,13 @@ function BookForm({
                     onChange={(e) =>
                         updateField("author", e.target.value)
                     }
-                    aria-invalid={!!errors.author}
+                    onBlur={() => markTouched("author")}
+                    aria-invalid={!!fieldError("author")}
                     aria-describedby="author-error"
                     required
                 />
                 <small id="author-error" className="field-error">
-                    {errors.author}
+                    {fieldError("author")}
                 </small>
             </div>
 
@@ -156,13 +223,63 @@ function BookForm({
                     onChange={(e) =>
                         updateField("isbn", e.target.value)
                     }
-                    aria-invalid={!!errors.isbn}
+                    onBlur={() => markTouched("isbn")}
+                    aria-invalid={!!fieldError("isbn")}
                     aria-describedby="isbn-error"
                     required
                 />
                 <small id="isbn-error" className="field-error">
-                    {errors.isbn}
+                    {fieldError("isbn")}
                 </small>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="coverImage">
+                    Book Cover Image URL
+                </label>
+
+                <input
+                    id="coverImage"
+                    type="url"
+                    placeholder="https://example.com/book-cover.jpg"
+                    value={formData.coverImage ?? ""}
+                    onChange={(e) =>
+                        updateField("coverImage", e.target.value)
+                    }
+                />
+
+                <small>
+                    Paste an image URL to display the book cover.
+                </small>
+
+                <label htmlFor="coverUpload">
+                    Or Upload Cover from Computer
+                </label>
+
+                <input
+                    id="coverUpload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                />
+
+                {imageError && (
+                    <small className="field-error" role="alert">
+                        {imageError}
+                    </small>
+                )}
+
+                {formData.coverImage && (
+                    <div className="book-cover-preview">
+                        <img
+                            src={formData.coverImage}
+                            alt="Book cover preview"
+                            onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                            }}
+                        />
+                    </div>
+                )}
             </div>
 
             <div className="form-group">
@@ -174,12 +291,13 @@ function BookForm({
                     onChange={(e) =>
                         updateField("category", e.target.value)
                     }
-                    aria-invalid={!!errors.category}
+                    onBlur={() => markTouched("category")}
+                    aria-invalid={!!fieldError("category")}
                     aria-describedby="category-error"
                     required
                 />
                 <small id="category-error" className="field-error">
-                    {errors.category}
+                    {fieldError("category")}
                 </small>
             </div>
 
@@ -197,12 +315,13 @@ function BookForm({
                             Number(e.target.value)
                         )
                     }
-                    aria-invalid={!!errors.publishedYear}
+                    onBlur={() => markTouched("publishedYear")}
+                    aria-invalid={!!fieldError("publishedYear")}
                     aria-describedby="year-error"
                     required
                 />
                 <small id="year-error" className="field-error">
-                    {errors.publishedYear}
+                    {fieldError("publishedYear")}
                 </small>
             </div>
 
@@ -216,12 +335,13 @@ function BookForm({
                     onChange={(e) =>
                         updateField("description", e.target.value)
                     }
-                    aria-invalid={!!errors.description}
+                    onBlur={() => markTouched("description")}
+                    aria-invalid={!!fieldError("description")}
                     aria-describedby="description-error"
                     required
                 />
                 <small id="description-error" className="field-error">
-                    {errors.description}
+                    {fieldError("description")}
                 </small>
             </div>
 
@@ -240,12 +360,13 @@ function BookForm({
                             Number(e.target.value)
                         )
                     }
-                    aria-invalid={!!errors.totalCopies}
+                    onBlur={() => markTouched("totalCopies")}
+                    aria-invalid={!!fieldError("totalCopies")}
                     aria-describedby="total-error"
                     required
                 />
                 <small id="total-error" className="field-error">
-                    {errors.totalCopies}
+                    {fieldError("totalCopies")}
                 </small>
             </div>
 
@@ -265,16 +386,17 @@ function BookForm({
                             Number(e.target.value)
                         )
                     }
-                    aria-invalid={!!errors.availableCopies}
+                    onBlur={() => markTouched("availableCopies")}
+                    aria-invalid={!!fieldError("availableCopies")}
                     aria-describedby="available-error"
                     required
                 />
                 <small id="available-error" className="field-error">
-                    {errors.availableCopies}
+                    {fieldError("availableCopies")}
                 </small>
             </div>
 
-            <button type="submit" disabled={!isValid}>
+            <button type="submit">
                 {submitLabel}
             </button>
         </form>

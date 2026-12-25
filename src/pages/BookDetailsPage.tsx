@@ -123,30 +123,50 @@ function BookDetailsPage() {
     }
 
     return (
-        <section className="book-details">
-            <h1>{book.title}</h1>
+    <section className="book-details">
+        <div className="book-details-layout">
+            <div className="book-details-info">
+                <h1>{book.title}</h1>
 
-            <p>Author: {book.author}</p>
-            <p>ISBN: {book.isbn}</p>
-            <p>Category: {book.category}</p>
-            <p>Published Year: {book.publishedYear}</p>
-            <p>Description: {book.description}</p>
-            <p>Total Copies: {book.totalCopies}</p>
-            <p>Available Copies: {book.availableCopies}</p>
+                <p>Author: {book.author}</p>
+                <p>ISBN: {book.isbn}</p>
+                <p>Category: {book.category}</p>
+                <p>Published Year: {book.publishedYear}</p>
+                <p>Description: {book.description}</p>
+                <p>Total Copies: {book.totalCopies}</p>
+                <p>Available Copies: {book.availableCopies}</p>
 
-            <p>
-                Borrowed Copies: {
-                    book.totalCopies - book.availableCopies
-                }
-            </p>
+                <p>
+                    Borrowed Copies: {
+                        book.totalCopies - book.availableCopies
+                    }
+                </p>
 
-            <p>
-    Status:{" "}
-    <StatusBadge
-        availableCopies={book.availableCopies}
-    />
-</p>
+                <p>
+                    Status:{" "}
+                    <StatusBadge
+                        availableCopies={book.availableCopies}
+                    />
+                </p>
+            </div>
 
+            <div className="book-details-cover">
+                {book.coverImage ? (
+                    <img
+                        src={book.coverImage}
+                        alt={`Cover of ${book.title}`}
+                        onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                        }}
+                    />
+                ) : (
+                    <div className="no-cover">
+                        No cover available
+                    </div>
+                )}
+            </div>
+        </div>
+            
             {actionError && (
                 <ErrorMessage message={actionError} />
             )}

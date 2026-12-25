@@ -26,28 +26,50 @@ export const useBookStore = create<BookState>()(
             error: "",
             initialized: false,
 
-            loadBooks: async () => {
-                if (get().initialized || get().loading) {
-                    return;
-                }
+            
+loadBooks: async () => {
+    if (get().loading) {
+        return;
+    }
 
-                set({ loading: true, error: "" });
+    set({ loading: true, error: "" });
 
-                try {
-                    const books = await getBooks();
+    try {
+        const fetchedBooks = await getBooks();
+        const currentState = get();
 
-                    set({
-                        books,
-                        loading: false,
-                        initialized: true
-                    });
-                } catch {
-                    set({
-                        error: "Unable to load books. Please try again.",
-                        loading: false
-                    });
-                }
-            },
+        let updatedBooks: Book[];
+
+        if (!currentState.initialized || currentState.books.length === 0) {
+            updatedBooks = fetchedBooks;
+        } else {
+            updatedBooks = currentState.books.map((existingBook) => {
+                const matchingBook = fetchedBooks.find(
+                    (book) => book.isbn === existingBook.isbn
+                );
+
+                return {
+                    ...existingBook,
+                    coverImage:
+                        existingBook.coverImage ||
+                        matchingBook?.coverImage
+                };
+            });
+        }
+
+        set({
+            books: updatedBooks,
+            loading: false,
+            error: "",
+            initialized: true
+        });
+    } catch {
+        set({
+            error: "Unable to load books. Please try again.",
+            loading: false
+        });
+    }
+},
 
             addBook: (book) => {
                 set((state) => ({

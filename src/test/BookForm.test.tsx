@@ -33,7 +33,7 @@ describe("BookForm component", () => {
             name: "Add Book",
         });
 
-        expect(submitButton).toBeDisabled();
+        expect(submitButton).toBeEnabled();
 
         await user.click(submitButton);
 
@@ -61,7 +61,6 @@ describe("BookForm component", () => {
         await user.click(submitButton);
 
         expect(handleSubmit).toHaveBeenCalledTimes(1);
-
         expect(handleSubmit).toHaveBeenCalledWith(validBook);
     });
 

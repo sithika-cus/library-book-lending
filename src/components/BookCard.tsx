@@ -11,6 +11,35 @@ function BookCard({ book }: BookCardProps) {
     return (
         <article className="book-card">
 
+            <div className="book-cover">
+                {book.coverImage ? (
+                    <>
+                        <img
+                            src={book.coverImage}
+                            alt={`Cover of ${book.title}`}
+                            onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                                const fallback =
+                                    event.currentTarget.nextElementSibling;
+                                if (fallback instanceof HTMLElement) {
+                                    fallback.style.display = "flex";
+                                }
+                            }}
+                        />
+                        <div
+                            className="book-cover-placeholder"
+                            style={{ display: "none" }}
+                        >
+                            No cover available
+                        </div>
+                    </>
+                ) : (
+                    <div className="book-cover-placeholder">
+                        No cover available
+                    </div>
+                )}
+            </div>
+
             <div className="book-card-top">
                 <span className="book-category">
                     {book.category}

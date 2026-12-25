@@ -8,4 +8,6 @@ export interface Book {
     description: string;
     totalCopies: number;
     availableCopies: number;
+    coverImage?: string;
+
 }
